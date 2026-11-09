@@ -270,23 +270,30 @@ class Futurio_Extra_Widget_Writing_Effect_Headline extends Widget_Base {
         ?>
         <#
         var headlineClasses = 'futurio-extra-written-headline';
-        var speed = settings.writing_speed.size;
-        var delay = settings.delay_loop.size;
+        var speed = parseInt( settings.writing_speed.size, 10 ) || 0;
+        var delay = parseInt( settings.delay_loop.size, 10 ) || 0;
         var loop = settings.loop === 'yes' ? 1 : 0;
+        var tag = elementor.helpers.validateHTMLTag( settings.tag );
+        var sanitizeText = function( text ) {
+            return elementor.helpers.sanitize ? elementor.helpers.sanitize( text, { ALLOW_DATA_ATTR: false } ) : _.escape( text );
+        };
+        var beforeText = sanitizeText( settings.before_text );
+        var writtenText = sanitizeText( settings.written_text );
+        var afterText = sanitizeText( settings.after_text );
         #>
-        <{{{ settings.tag }}} class="{{{ headlineClasses }}}" data-speed="{{{ speed }}}" data-delay="{{{ delay }}}" data-loop="{{{ loop }}}">
+        <{{{ tag }}} class="{{ headlineClasses }}" data-speed="{{ speed }}" data-delay="{{ delay }}" data-loop="{{ loop }}">
         <# if ( settings.before_text ) { #>
-        <span class="before-written">{{{ settings.before_text }}}</span>
+        <span class="before-written">{{{ beforeText }}}</span>
         <# } #>
 
         <# if ( settings.written_text ) { #>
-        <span class="written-lines">{{{ settings.written_text }}}</span>
+        <span class="written-lines">{{{ writtenText }}}</span>
         <# } #>
 
         <# if ( settings.after_text ) { #>
-        <span class="after-written">{{{ settings.after_text }}}</span>
+        <span class="after-written">{{{ afterText }}}</span>
         <# } #>
-        </{{{ settings.tag }}}>
+        </{{{ tag }}}>
         <?php
     }
 

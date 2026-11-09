@@ -144,11 +144,10 @@ if (!class_exists('DilazMetaboxFields')) {
 			
 			extract($field);
 			
-			$size  = isset($args['size']) ? $args['size'] : '30';
-			$value = $value != '' && $value != $meta ? $value : $meta;
+			# paragraph is static text from config, never render stored meta
 			$class = isset($class) ? sanitize_html_class($class) : '';
-			
-			$output = '<div class="dilaz-mb-paragraph '. $class .'">'. wpautop($value) .'</div>'.$desc2;
+
+			$output = '<div class="dilaz-mb-paragraph '. $class .'">'. wp_kses_post(wpautop($value)) .'</div>'.$desc2;
 			
 			echo $output;
 		}

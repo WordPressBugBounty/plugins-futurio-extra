@@ -9,15 +9,33 @@ class FWP_Demos_Helpers {
 	 * Gets and returns url body using wp_remote_get
 	 *
 	 * @since 1.0.0
+	 * @return string|WP_Error Body or error with the real reason of the failure
 	 */
 	public static function get_remote( $url ) {
 
 		// Get data
-		$response = wp_remote_get( $url );
+		$response = wp_remote_get( $url, array( 'timeout' => 60 ) );
+		$file     = basename( (string) wp_parse_url( $url, PHP_URL_PATH ) );
 
 		// Check for errors
-		if ( is_wp_error( $response ) or ( wp_remote_retrieve_response_code( $response ) != 200 ) ) {
-			return false;
+		if ( is_wp_error( $response ) ) {
+			$reason = $response->get_error_message();
+
+			// SSL errors are mostly caused by antivirus HTTPS scanning or a proxy
+			if ( false !== stripos( $reason, 'cURL error 60' ) || false !== stripos( $reason, 'SSL' ) ) {
+				$reason .= ' ' . sprintf(
+					/* translators: %s: demo server host name */
+					__( 'The SSL certificate of %s could not be verified. HTTPS scanning of an antivirus (e.g. Avast, AVG, ESET, Kaspersky) or a proxy is probably intercepting the connection. Add an exception for this domain in the antivirus, or run the import on a live server.', 'futurio-extra' ),
+					wp_parse_url( $url, PHP_URL_HOST )
+				);
+			}
+
+			return new WP_Error( 'remote_get_error', sprintf( __( 'Could not download %1$s: %2$s', 'futurio-extra' ), $file, $reason ) );
+		}
+
+		$code = wp_remote_retrieve_response_code( $response );
+		if ( 200 != $code ) {
+			return new WP_Error( 'remote_get_error', sprintf( __( 'Could not download %1$s: the server responded with HTTP %2$s.', 'futurio-extra' ), $file, $code ) );
 		}
 
 		// Get remote body val
@@ -27,7 +45,7 @@ class FWP_Demos_Helpers {
 		if ( ! empty( $body ) ) {
 			return $body;
 		} else {
-			return false;
+			return new WP_Error( 'remote_get_error', sprintf( __( 'Could not download %s: the file is empty.', 'futurio-extra' ), $file ) );
 		}
 	}
 

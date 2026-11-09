@@ -23,6 +23,10 @@ class FWP_Settings_Importer {
 		// Decode file contents.
 	    $data = json_decode( $data, true );
 
+		if ( ! is_array( $data ) ) {
+			return new WP_Error( 'settings_import_error', __( 'The customizer settings file is not valid JSON.', 'futurio-extra' ) );
+		}
+
 		// Import the data
     	return $this->import_data( $data );
 

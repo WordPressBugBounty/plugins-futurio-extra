@@ -115,10 +115,23 @@ if (!class_exists('FuturioWP_Demos')) {
          * @since 1.0.0
          */
         public function allow_xml_uploads($mimes) {
+            // XML can carry scripts, so only allow it for admins (demo import)
+            if (!current_user_can('manage_options')) {
+                return $mimes;
+            }
             $mimes = array_merge($mimes, array(
                 'xml' => 'application/xml'
             ));
             return $mimes;
+        }
+
+        /**
+         * Check capability and nonce of the import ajax requests
+         */
+        private static function verify_import_request() {
+            if (!current_user_can('manage_options') || !isset($_POST['futurio_import_demo_data_nonce']) || !wp_verify_nonce(sanitize_key(wp_unslash($_POST['futurio_import_demo_data_nonce'])), 'futurio_import_demo_data_nonce')) {
+                die('This action was stopped for security purposes.');
+            }
         }
 
         /**
@@ -1556,7 +1569,9 @@ if (!class_exists('FuturioWP_Demos')) {
          */
         public static function ajax_demo_data() {
 
-
+            if (!current_user_can('manage_options') || !check_ajax_referer('get-demo-data', 'demo_data_nonce', false)) {
+                die('This action was stopped for security purposes.');
+            }
 
             // Database reset url
             if (is_plugin_active('wordpress-database-reset/wp-reset.php')) {
@@ -1569,8 +1584,9 @@ if (!class_exists('FuturioWP_Demos')) {
             $demos = self::get_demos_data();
 			
 			// Get selected demo
-            if (isset($_GET['demo_name'])) {
-                $demo = sanitize_text_field(wp_unslash($_GET['demo_name']));
+            $demo = isset($_GET['demo_name']) ? sanitize_text_field(wp_unslash($_GET['demo_name'])) : '';
+            if (!isset($demos[$demo])) {
+                die();
             }
 
             // Get required plugins
@@ -1605,7 +1621,7 @@ if (!class_exists('FuturioWP_Demos')) {
                         echo
                         sprintf(
                                 esc_html__('Importing demo data allow you to quickly edit everything instead of creating content from scratch. It is recommended uploading sample data on a fresh WordPress install to prevent conflicts with your current content. You can use this plugin to reset your site if needed: %1$sWordpress Database Reset%2$s.', 'futurio-extra'),
-                                '<a href="' . $plugin_link . '" target="_blank">',
+                                '<a href="' . esc_url($plugin_link) . '" target="_blank">',
                                 '</a>'
                         );
                         ?></p>
@@ -1631,7 +1647,7 @@ if (!class_exists('FuturioWP_Demos')) {
 							<p><?php echo sprintf( esc_html__('This demo requires a different active theme. Theme %1$s will be activated after the import.', 'futurio-extra'), '<a href="' . esc_url($required_theme_url) . '" target="_blank">' . esc_html(ucwords(str_replace('-',' ',$required_theme))) . '</a>');?></p>
                         <?php } ?>
 						<?php if ((isset($note) && !empty($note)) ) { ?>
-							<p><?php wp_kses_post($note);?></p>
+							<p><?php echo wp_kses_post($note);?></p>
                         <?php } ?>		
                     </div>
 
@@ -1762,17 +1778,17 @@ if (!class_exists('FuturioWP_Demos')) {
                     }
                     ?>
 
-                    <div class="fwp-plugin fwp-clr fwp-plugin-<?php echo $api['slug']; ?>" data-slug="<?php echo $api['slug']; ?>" data-init="<?php echo $api['init']; ?>">
-                        <h2><?php echo $api['name']; ?></h2>
+                    <div class="fwp-plugin fwp-clr fwp-plugin-<?php echo esc_attr($api['slug']); ?>" data-slug="<?php echo esc_attr($api['slug']); ?>" data-init="<?php echo esc_attr($api['init']); ?>">
+                        <h2><?php echo esc_html($api['name']); ?></h2>
 
                         <?php
                         // If premium plugins and not installed
                         if ('premium' == $return && !file_exists(WP_PLUGIN_DIR . '/' . $plugin['init'])) {
                             ?>
-                            <a class="button" href="https://futuriowp.com/<?php echo $api['slug']; ?>/" target="_blank"><?php esc_html_e('Get This Addon', 'futurio-extra'); ?></a>
+                            <a class="button" href="<?php echo esc_url('https://futuriowp.com/' . $api['slug'] . '/'); ?>" target="_blank"><?php esc_html_e('Get This Addon', 'futurio-extra'); ?></a>
                         <?php } else {
                             ?>
-                            <button class="<?php echo $button_classes; ?>" data-init="<?php echo $api['init']; ?>" data-slug="<?php echo $api['slug']; ?>" data-name="<?php echo $api['name']; ?>"><?php echo $button_text; ?></button>
+                            <button class="<?php echo esc_attr($button_classes); ?>" data-init="<?php echo esc_attr($api['init']); ?>" data-slug="<?php echo esc_attr($api['slug']); ?>" data-name="<?php echo esc_attr($api['name']); ?>"><?php echo esc_html($button_text); ?></button>
                         <?php }
                         ?>
                     </div>
@@ -1783,9 +1799,7 @@ if (!class_exists('FuturioWP_Demos')) {
         }
 		
 		public function ajax_activate_theme() {
-            if ( !current_user_can( 'manage_options' ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ 'futurio_import_demo_data_nonce' ] ) ), 'futurio_import_demo_data_nonce' ) ) {
-					die( 'This action was stopped for security purposes.' );
-				}
+            self::verify_import_request();
 				$result = '';
 				
 				// Get the selected demo
@@ -1916,7 +1930,7 @@ if (!class_exists('FuturioWP_Demos')) {
 
 			check_ajax_referer('futurio_import_data_nonce', 'security');
 			
-            if (!current_user_can('install_plugins') || !isset($_POST['init']) || !$_POST['init']) {
+            if (!current_user_can('install_plugins') || !current_user_can('activate_plugins') || !isset($_POST['init']) || !$_POST['init']) {
                 wp_send_json_error(
                         array(
                             'success' => false,
@@ -1925,7 +1939,7 @@ if (!class_exists('FuturioWP_Demos')) {
                 );
             }
 
-            $plugin_init = ( isset($_POST['init']) ) ? esc_attr($_POST['init']) : '';
+            $plugin_init = ( isset($_POST['init']) ) ? sanitize_text_field(wp_unslash($_POST['init'])) : '';
             $activate = activate_plugin($plugin_init, '', false, true);
 
             if (is_wp_error($activate)) {
@@ -1952,6 +1966,10 @@ if (!class_exists('FuturioWP_Demos')) {
          */
         public function ajax_get_import_data() {
             check_ajax_referer('futurio_import_data_nonce', 'security');
+
+            if (!current_user_can('manage_options')) {
+                die('This action was stopped for security purposes.');
+            }
 
             echo json_encode(
                     array(
@@ -1997,9 +2015,7 @@ if (!class_exists('FuturioWP_Demos')) {
          * @since 1.4.5
          */
         public function ajax_reset_mods() {
-            if (!isset( $_POST['futurio_import_demo_data_nonce'] ) || !wp_verify_nonce($_POST['futurio_import_demo_data_nonce'], 'futurio_import_demo_data_nonce')) {
-                die('This action was stopped for security purposes.');
-            }
+            self::verify_import_request();
             $save_result = 1;
             // Get the selected demo
             $demo_type = isset($_POST['futurio_reset_mods']) ? sanitize_text_field( wp_unslash( $_POST['futurio_reset_mods'] ) ) : '';
@@ -2060,9 +2076,7 @@ if (!class_exists('FuturioWP_Demos')) {
          * @since 1.4.5
          */
         public function ajax_import_xml() {
-            if (!isset( $_POST['futurio_import_demo_data_nonce'] ) ||  !wp_verify_nonce($_POST['futurio_import_demo_data_nonce'], 'futurio_import_demo_data_nonce')) {
-                die('This action was stopped for security purposes.');
-            }
+            self::verify_import_request();
 
             // Get the selected demo
             $demo_type = isset($_POST['futurio_import_demo']) ? sanitize_text_field( wp_unslash( $_POST['futurio_import_demo'] ) ) : '';
@@ -2103,9 +2117,7 @@ if (!class_exists('FuturioWP_Demos')) {
          * @since 1.4.5
          */
         public function ajax_import_theme_settings() {
-            if (!isset( $_POST['futurio_import_demo_data_nonce'] ) || !wp_verify_nonce($_POST['futurio_import_demo_data_nonce'], 'futurio_import_demo_data_nonce')) {
-                die('This action was stopped for security purposes.');
-            }
+            self::verify_import_request();
 
             // Include settings importer
             include FE_PATH . 'classes/importers/class-settings-importer.php';
@@ -2138,9 +2150,7 @@ if (!class_exists('FuturioWP_Demos')) {
          * @since 1.4.5
          */
         public function ajax_import_widgets() {
-            if (!isset( $_POST['futurio_import_demo_data_nonce'] ) || !wp_verify_nonce($_POST['futurio_import_demo_data_nonce'], 'futurio_import_demo_data_nonce')) {
-                die('This action was stopped for security purposes.');
-            }
+            self::verify_import_request();
 
             // Include widget importer
             include FE_PATH . 'classes/importers/class-widget-importer.php';
@@ -2173,9 +2183,7 @@ if (!class_exists('FuturioWP_Demos')) {
          * @since 1.4.5
          */
         public function ajax_after_import() {
-            if (!isset( $_POST['futurio_import_demo_data_nonce'] ) || !wp_verify_nonce($_POST['futurio_import_demo_data_nonce'], 'futurio_import_demo_data_nonce')) {
-                die('This action was stopped for security purposes.');
-            }
+            self::verify_import_request();
 
             // If XML file is imported
             if ($_POST['futurio_import_is_xml'] === 'true') {
@@ -2305,8 +2313,13 @@ if (!class_exists('FuturioWP_Demos')) {
             $response = FWP_Demos_Helpers::get_remote($file);
 
             // No sample data found
-            if ($response === false) {
-                return new WP_Error('xml_import_error', __('Can not retrieve sample data xml file. Website may be down at the momment please try again later. If you still have issues contact the theme developer for assistance.', 'futurio-extra'));
+            if (is_wp_error($response)) {
+                return new WP_Error('xml_import_error', $response->get_error_message());
+            }
+
+            // Not a WordPress export file (e.g. maintenance page), the importer would die with HTML
+            if (false === strpos($response, '<wp:wxr_version>')) {
+                return new WP_Error('xml_import_error', sprintf(__('Could not download %s: the file is not a valid WordPress export (WXR) file.', 'futurio-extra'), basename((string) wp_parse_url($file, PHP_URL_PATH))));
             }
 
             // Write sample data content to temp xml file

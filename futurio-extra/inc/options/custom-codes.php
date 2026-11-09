@@ -5,7 +5,8 @@ if ( !class_exists( 'Kirki' ) ) {
 }
 
 function futurio_extra_do_not_filter_anything( $value ) {
-	return $value;
+	// Raw code (scripts) only for users allowed to post unfiltered HTML
+	return current_user_can( 'unfiltered_html' ) ? $value : wp_kses_post( $value );
 }
 
 Kirki::add_section( 'custom_code_section', array(

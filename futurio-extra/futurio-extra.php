@@ -3,7 +3,7 @@
  * Plugin Name: Futurio Extra
  * Plugin URI: https://futuriowp.com/
  * Description: Extra addon for Futurio Theme
- * Version: 2.0.25
+ * Version: 2.0.26
  * Author: FuturioWP
  * Author URI: https://futuriowp.com/
  * License: GPL-2.0+
@@ -114,7 +114,7 @@ add_action('after_setup_theme', 'futurio_extra_action', 0);
  */
 function futurio_extra_generate_construct_footer() {
     if (get_theme_mod('custom_footer', '') != '' && futurio_extra_check_for_elementor()) {
-        $elementor_section_ID = get_theme_mod('custom_footer', '');
+        $elementor_section_ID = absint(get_theme_mod('custom_footer', ''));
         ?>
         <footer id="colophon" class="elementor-footer-credits">
             <?php echo do_shortcode('[elementor-template id="' . $elementor_section_ID . '"]'); ?>	
@@ -193,6 +193,15 @@ Kirki::add_config('futurio_extra', array(
 /* Make the CSS of kirki tabs available after switch */
 add_filter('kirki_futurio_extra_webfonts_skip_hidden', '__return_false', 99);
 add_filter('kirki_futurio_extra_css_skip_hidden', '__return_false', 99);
+
+/**
+ * Protect metabox meta keys, so users without the metabox (e.g. Contributors)
+ * can't set them via the Custom Fields box or other generic meta APIs.
+ */
+function futurio_extra_protect_meta($protected, $meta_key) {
+	return (is_string($meta_key) && 0 === strpos($meta_key, 'futurio_meta_')) ? true : $protected;
+}
+add_filter('is_protected_meta', 'futurio_extra_protect_meta', 10, 2);
 
 if(!function_exists('wp_get_current_user')) { include(ABSPATH . "wp-includes/pluggable.php"); }
 require_once( plugin_dir_path(__FILE__) . 'inc/options/pre-defined.php' );

@@ -547,7 +547,7 @@ if (!class_exists('Dilaz_Meta_Box')) {
 							if (isset($field['type']) && $field['type'] != 'metabox_tab' && $field['type'] != 'hidden') {
 								
 								if (isset($field['type']) && $field['type'] == 'header') {
-									echo '<div class="dilaz-metabox-head row" '. esc_attr($hide) .'><div>'. $field['name'] .'</div><div></div>';
+									echo '<div class="dilaz-metabox-head row" '. esc_attr($hide) .'><div>'. esc_html($field['name']) .'</div><div></div>';
 								} else {
 									
 									$section_id    = 'dilaz-mb-field-'. sanitize_key($field['id']);
@@ -1036,8 +1036,8 @@ if (!class_exists('Dilaz_Meta_Box')) {
 				foreach ($meta_box_content as $key => $metabox_set) {
 					foreach ($metabox_set['fields'] as $field_key => $field) {
 						
-						# ignore 'codeoutput' field
-						if ($field['type'] == 'codeoutput') continue;
+						# ignore display-only fields
+						if (in_array($field['type'], array('codeoutput', 'paragraph', 'header'))) continue;
 						
 						$old = get_post_meta($post_id, $field['id'], true);
 						$new = isset( $_POST[$field['id']] ) ? $_POST[$field['id']] : null;

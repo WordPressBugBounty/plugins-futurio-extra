@@ -4,7 +4,7 @@ Author URI: https://futuriowp.com/about/
 Plugin URL: https://futuriowp.com/
 Requires at Least: 4.4
 Tested Up To: 7.1
-Stable tag: 2.0.25
+Stable tag: 2.0.26
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: elementor, shortcodes, demo, page builder, woocommerce, widgets, templates
@@ -58,6 +58,20 @@ Extend the WooCommerce with new options and features. Import full WooCommerce de
 This plugin will only work with the [Futurio](https://futuriowp.com/) or [Futurio Storefront](https://wordpress.org/themes/futurio-storefront/) theme.
 
 == Changelog ==
+
+= 2.0.26 =
+* Security: Demo import AJAX actions now require the manage_options capability and a valid nonce
+* Security: XML uploads are allowed only for administrators
+* Security: Fixed stored XSS in the metabox paragraph field, metabox meta keys are now protected
+* Security: Escaped output in the Writing Effect Headline editor template, metabox headers and demo import popup
+* Security: Custom HEAD/footer codes and the About Me widget text are filtered for users without the unfiltered_html capability
+* Security: [elementor-template] shortcode no longer shows password protected content
+* Fixed [futurio-posts] shortcode fatal error with columns="0" and limited the number of posts to 100
+* Fixed demo note not being displayed in the demo import popup
+* Fixed wrong closing tag order in the Advanced Text Block widget
+* Demo import now shows the real reason when a demo file can't be downloaded (SSL, HTTP error, empty or invalid file), with a hint for antivirus HTTPS scanning
+* Demo import no longer reports "successful import" of customizer settings or widgets when their file wasn't downloaded
+* Increased the demo file download timeout to 60 seconds
 
 = 2.0.25 =
 * Tested with WP 7.1

@@ -24,7 +24,14 @@ function futurio_extra_posts_carousel_shortcode( $atts, $content = null ) {
 	if ( empty( $category ) ) {
 		return;
 	}
-	$columns	 = 12 / $columns;
+	$columns	 = 12 / max( 1, min( 12, absint( $columns ) ) );
+	// cap the number of posts (-1 = "all" is limited too)
+	$limit		 = intval( $limit );
+	if ( $limit < 1 || $limit > 100 ) {
+		$limit = 100;
+	}
+	// allow only color values (hex, rgb(a), names)
+	$text_color	 = preg_replace( '/[^#a-zA-Z0-9(),.%\s]/', '', $text_color );
 	// setup query
 	$paged		 = get_query_var( 'paged' ) ? get_query_var( 'paged' ) : 1;
 	$post_args	 = array(

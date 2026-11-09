@@ -28,6 +28,10 @@ class FWP_Widget_Importer {
 		// Decode file contents.
 	    $data = json_decode( $data );
 
+		if ( ! is_object( $data ) ) {
+			return new WP_Error( 'widgets_import_error', __( 'The widgets file is not valid JSON.', 'futurio-extra' ) );
+		}
+
 		// Import the widget data
     	return $this->import_data( $data );
 

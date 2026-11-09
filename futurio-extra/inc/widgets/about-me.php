@@ -253,7 +253,7 @@ if ( !class_exists( 'Futurio_Extra_About_Me_Widget' ) ) {
 			$instance[ 'title' ]			 = strip_tags( $new_instance[ 'title' ] );
 			$instance[ 'avatar' ]			 = strip_tags( $new_instance[ 'avatar' ] );
 			$instance[ 'name' ]				 = strip_tags( $new_instance[ 'name' ] );
-			$instance[ 'text' ]				 = $new_instance[ 'text' ];
+			$instance[ 'text' ]				 = current_user_can( 'unfiltered_html' ) ? $new_instance[ 'text' ] : wp_kses_post( $new_instance[ 'text' ] );
 			$instance[ 'social_style' ]		 = strip_tags( $new_instance[ 'social_style' ] );
 			$instance[ 'target' ]			 = strip_tags( $new_instance[ 'target' ] );
 			$instance[ 'social_services' ]	 = $new_instance[ 'social_services' ];

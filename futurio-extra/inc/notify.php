@@ -100,13 +100,13 @@ function futurio_review_notice_message() {
 					</a>
 				</li>
 				<li>
-					<a href="<?php echo $dismiss_url ?>">
+					<a href="<?php echo esc_url( $dismiss_url ) ?>">
 						<span class="dashicons dashicons-smiley"></span>
 						<?php esc_html_e( 'I\'ve already left a review', 'futurio-extra' ) ?>
 					</a>
 				</li>
 				<li>
-					<a href="<?php echo $later_url ?>">
+					<a href="<?php echo esc_url( $later_url ) ?>">
 						<span class="dashicons dashicons-calendar-alt"></span>
 						<?php esc_html_e( 'Maybe Later', 'futurio-extra' ) ?>
 					</a>
@@ -118,7 +118,7 @@ function futurio_review_notice_message() {
 					</a>
 				</li>
 				<li>
-					<a href="<?php echo $dismiss_url ?>">
+					<a href="<?php echo esc_url( $dismiss_url ) ?>">
 						<span class="dashicons dashicons-dismiss"></span>
 						<?php esc_html_e( 'Never show again', 'futurio-extra' ) ?>
 					</a>
@@ -210,7 +210,7 @@ function futurio_pro_notice_message() {
 					</a>
 				</li>
 				<li class="hide-message">
-					<a href="<?php echo $dismiss_url ?>">
+					<a href="<?php echo esc_url( $dismiss_url ) ?>">
 						<span class="dashicons dashicons-smiley"></span>
 						<?php esc_html_e( 'Hide this message', 'futurio-extra' ) ?>
 					</a>

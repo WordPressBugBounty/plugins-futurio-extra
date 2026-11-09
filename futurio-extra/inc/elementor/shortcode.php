@@ -43,11 +43,12 @@ class Futurio_Extra_Shortcode {
         if (empty($attributes['id'])) {
             return '';
         }
-		if (get_post_status ($attributes['id']) != 'publish') {
+        $id = absint($attributes['id']);
+		if (get_post_status ($id) != 'publish' || post_password_required($id)) {
             return '';
         }
 
-        $response = Plugin::instance()->frontend->get_builder_content_for_display($attributes['id']);
+        $response = Plugin::instance()->frontend->get_builder_content_for_display($id);
         return $response;
     }
 

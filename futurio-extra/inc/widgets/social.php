@@ -507,7 +507,7 @@ if ( !class_exists( 'Futurio_Extra_Social_Widget' ) ) {
 			if ( $bg_color || $bg_hover_color || $color || $color_hover || $border_color || $border_hover_color ) :
 				?>
 				<style>
-					#<?php echo $id; ?>.widget-futuriowp-social ul li a { 
+					#<?php echo esc_attr( $id ); ?>.widget-futuriowp-social ul li a { 
 						<?php
 						if ( $bg_color ) {
 							echo 'background-color:' . $bg_color;
@@ -525,7 +525,7 @@ if ( !class_exists( 'Futurio_Extra_Social_Widget' ) ) {
 				?>;
 					}
 
-					#<?php echo $id; ?>.widget-futuriowp-social ul li a:hover { 
+					#<?php echo esc_attr( $id ); ?>.widget-futuriowp-social ul li a:hover { 
 						<?php
 						if ( $bg_hover_color ) {
 							echo 'background-color:' . $bg_hover_color;
