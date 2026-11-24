@@ -256,7 +256,8 @@ class Futurio_Extra_Widget_Writing_Effect_Headline extends Widget_Base {
         <?php endif; ?>
 
         <?php if (!empty($settings['written_text'])) : ?>
-            <span class="written-lines"><?php echo wp_kses_post($settings['written_text']); ?></span>
+            <?php // Plain text lines for typed.js (no HTML, entities stay text). ?>
+            <span class="written-lines"><?php echo esc_html(wp_strip_all_tags($settings['written_text'])); ?></span>
         <?php endif; ?>
 
         <?php if (!empty($settings['after_text'])) : ?>
@@ -278,7 +279,8 @@ class Futurio_Extra_Widget_Writing_Effect_Headline extends Widget_Base {
             return elementor.helpers.sanitize ? elementor.helpers.sanitize( text, { ALLOW_DATA_ATTR: false } ) : _.escape( text );
         };
         var beforeText = sanitizeText( settings.before_text );
-        var writtenText = sanitizeText( settings.written_text );
+        // The typed lines are plain text (typed.js writes them with contentType "text").
+        var writtenText = _.escape( settings.written_text );
         var afterText = sanitizeText( settings.after_text );
         #>
         <{{{ tag }}} class="{{ headlineClasses }}" data-speed="{{ speed }}" data-delay="{{ delay }}" data-loop="{{ loop }}">

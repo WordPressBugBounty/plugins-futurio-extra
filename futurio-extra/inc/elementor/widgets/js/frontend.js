@@ -26,6 +26,8 @@ jQuery.noConflict();
                         .empty()
                         .typed( {
                             strings: block_strings,
+                            // Plain text: the lines are never parsed as HTML (stored XSS otherwise).
+                            contentType: 'text',
                             startDelay: 500,
                             backDelay: delay,
                             typeSpeed: parseInt( speed, 10 ),

@@ -268,7 +268,7 @@ var DilazMetaboxScript = new function() {
 						
 						$fileOutput += '<div class="dilaz-mb-media-file '+ $fileType +'  '+ (id != '' ? '' : 'empty') +'" id="file-'+ $fileId +'">';
 						$fileOutput += '<input type="hidden" name="'+ $fileId +'[]" id="file_'+ $fileId +'" class="dilaz-mb-file-id upload" value="'+ id +'">';
-						$fileOutput += '<div class="filename '+ $fileType +'">'+ title +'</div>';
+						$fileOutput += '<div class="filename '+ $fileType +'">'+ $('<div>').text(title).html() +'</div>';
 						$fileOutput += '<span class="sort ui-sortable-handle"></span>';
 						$fileOutput += '<a href="#" class="dilaz-mb-remove-file" title="Remove"><i class="fa fa-close"></i></a>';
 						
