@@ -4,7 +4,7 @@ Author URI: https://futuriowp.com/about/
 Plugin URL: https://futuriowp.com/
 Requires at Least: 4.4
 Tested Up To: 7.1
-Stable tag: 2.0.27
+Stable tag: 2.0.28
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: elementor, shortcodes, demo, page builder, woocommerce, widgets, templates
@@ -58,6 +58,9 @@ Extend the WooCommerce with new options and features. Import full WooCommerce de
 This plugin will only work with the [Futurio](https://futuriowp.com/) or [Futurio Storefront](https://wordpress.org/themes/futurio-storefront/) theme.
 
 == Changelog ==
+
+= 2.0.28 =
+* Security: fixed stored DOM XSS in the Advanced Text Block animations – the script handles only the widget's own wrapper and adds its CSS rule as text for valid class names only
 
 = 2.0.27 =
 * Security: the Writing Effect Headline widget now types its lines as plain text (fixed stored XSS through encoded HTML in the typed lines)
