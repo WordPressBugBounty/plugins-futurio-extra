@@ -119,7 +119,7 @@ if ( !class_exists( 'Futurio_Extra_About_Me_Widget' ) ) {
 				( function ( $ ) {
 					$( document ).ajaxSuccess( function ( e, xhr, settings ) {
 						var widget_id_base = 'futurio_about_me';
-						if ( settings.data.search( 'action=save-widget' ) != -1 && settings.data.search( 'id_base=' + widget_id_base ) != -1 ) {
+						if ( typeof settings.data === 'string' && settings.data.search( 'action=save-widget' ) != -1 && settings.data.search( 'id_base=' + widget_id_base ) != -1 ) {
 							futuriowpSortServices();
 						}
 					} );

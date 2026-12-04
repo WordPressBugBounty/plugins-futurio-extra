@@ -3,8 +3,8 @@ Contributors: FuturioWP
 Author URI: https://futuriowp.com/about/
 Plugin URL: https://futuriowp.com/
 Requires at Least: 4.4
-Tested Up To: 7.1
-Stable tag: 2.0.28
+Tested Up To: 7.2
+Stable tag: 2.0.29
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: elementor, shortcodes, demo, page builder, woocommerce, widgets, templates
@@ -58,6 +58,12 @@ Extend the WooCommerce with new options and features. Import full WooCommerce de
 This plugin will only work with the [Futurio](https://futuriowp.com/) or [Futurio Storefront](https://wordpress.org/themes/futurio-storefront/) theme.
 
 == Changelog ==
+
+= 2.0.29 =
+* Tested with WordPress 7.2
+* Fixed a JavaScript error in the post editor caused by the page template switch in the Futurio options box
+* Fixed a JavaScript error in the Elementor editor caused by the Social and About Me widget scripts
+* Fixed PHP 8.1+ notices in the custom page background and in the Social widget used outside a sidebar
 
 = 2.0.28 =
 * Security: fixed stored DOM XSS in the Advanced Text Block animations – the script handles only the widget's own wrapper and adds its CSS rule as text for valid class names only

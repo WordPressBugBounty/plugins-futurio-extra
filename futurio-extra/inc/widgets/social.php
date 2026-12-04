@@ -169,7 +169,7 @@ if ( !class_exists( 'Futurio_Extra_Social_Widget' ) ) {
 				( function ( $ ) {
 					$( document ).ajaxSuccess( function ( e, xhr, settings ) {
 						var widget_id_base = 'futurio_social';
-						if ( settings.data.search( 'action=save-widget' ) != -1 && settings.data.search( 'id_base=' + widget_id_base ) != -1 ) {
+						if ( typeof settings.data === 'string' && settings.data.search( 'action=save-widget' ) != -1 && settings.data.search( 'id_base=' + widget_id_base ) != -1 ) {
 							futuriowpSortServices();
 						}
 					} );
@@ -492,7 +492,7 @@ if ( !class_exists( 'Futurio_Extra_Social_Widget' ) ) {
 		 */
 		public function colors( $args, $instance ) {
 			// get the widget ID
-			$id = $args[ 'widget_id' ];
+			$id = isset( $args[ 'widget_id' ] ) ? $args[ 'widget_id' ] : $this->id;
 
 			// Define vars
 			$bg_color			 = isset( $instance[ 'bg_color' ] ) ? sanitize_hex_color( $instance[ 'bg_color' ] ) : '';

@@ -143,7 +143,7 @@ if (!class_exists('Dilaz_Meta_Box')) {
 				wp_enqueue_script('dilaz-dowhen-script', DILAZ_MB_URL .'assets/js/jquery.dowhen.js');
 				
 				# metabox scripts
-				wp_enqueue_script('dilaz-mb-script', DILAZ_MB_URL .'assets/js/metabox.js', array('jquery-ui-slider'), '', true);
+				wp_enqueue_script('dilaz-mb-script', DILAZ_MB_URL .'assets/js/metabox.js', array('jquery-ui-slider'), (string) filemtime(DILAZ_MB_DIR .'assets/js/metabox.js'), true);
 				
 				# translation
 				wp_localize_script('dilaz-mb-script', 'dilaz_mb_lang', apply_filters('dilaz_mb_localized_data', array(

@@ -3,7 +3,7 @@
  * Plugin Name: Futurio Extra
  * Plugin URI: https://futuriowp.com/
  * Description: Extra addon for Futurio Theme
- * Version: 2.0.28
+ * Version: 2.0.29
  * Author: FuturioWP
  * Author URI: https://futuriowp.com/
  * License: GPL-2.0+
@@ -410,7 +410,7 @@ function futurio_extra_custom_field_background() {
     $background = futurio_extra_get_meta('image_bg');
     if ($background && ( is_singular(array('post', 'page')) || ( function_exists('is_shop') && is_shop() ) )) {
 		$position = futurio_extra_get_meta('image_bg_position');
-		$position = str_replace('_', ' ', $position);
+		$position = str_replace('_', ' ', (string) $position);
         ?>
         <style type="text/css">
             body#blog { 

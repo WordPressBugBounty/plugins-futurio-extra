@@ -497,7 +497,7 @@ var DilazMetaboxScript = new function() {
 		
 		var $pageTemplateSelect = $('select#page_template');
 		
-		$pageTemplateSelect.on('change', function() {
+		$pageTemplateSelect.on('change.dilazmb', function() {
 			
 			var $pageTemplate      = $(this),
 				$pageTemplateVal   = $pageTemplate.val(),
@@ -519,7 +519,8 @@ var DilazMetaboxScript = new function() {
 		});
 		
 		/* automatically show fields for selected page template */
-		$pageTemplateSelect.trigger('change');
+		// Only our own handler: WordPress' template handler fails before TinyMCE is ready.
+		$pageTemplateSelect.trigger('change.dilazmb');
 	}
 	
 	/**
